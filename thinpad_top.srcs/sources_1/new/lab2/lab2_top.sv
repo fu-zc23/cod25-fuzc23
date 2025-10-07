@@ -105,9 +105,56 @@ module lab2_top (
 
   /* =========== Demo code end =========== */
 
-  // TODO: 内部信号声明
+  // 内部信号声明
+  logic rf_we, trigger;
+  logic [ 3:0] alu_op;
+  logic [ 4:0] rf_raddr_a, rf_raddr_b, rf_waddr;
+  logic [15:0] rf_rdata_a, rf_rdata_b, rf_wdata, alu_a, alu_b, alu_y;
 
-  // TODO: 实验模块例化
+  // 实验模块例化
+  trigger u_trigger (
+    .clk(clk_10M),
+    .reset(reset_of_clk10M),
+    .btn(push_btn),
+    .trigger_r(trigger)
+  );
 
+  controller u_controller (
+    .clk(clk_10M),
+    .reset(reset_of_clk10M),
+    .rf_raddr_a(rf_raddr_a),
+    .rf_rdata_a(rf_rdata_a),
+    .rf_raddr_b(rf_raddr_b),
+    .rf_rdata_b(rf_rdata_b),
+    .rf_waddr(rf_waddr),
+    .rf_wdata(rf_wdata),
+    .rf_we(rf_we),
+    .alu_a(alu_a),
+    .alu_b(alu_b),
+    .alu_op(alu_op),
+    .alu_y(alu_y),
+    .step(trigger),
+    .dip_sw(dip_sw),
+    .leds(leds)
+  );
+
+  alu #(.WIDTH(16)) u_alu (
+    .a(alu_a),
+    .b(alu_b),
+    .op(alu_op),
+    .y(alu_y)
+  );
+
+  rf #(.WIDTH(16)) u_rf (
+    .clk(clk_10M),
+    .reset(reset_of_clk10M),
+    .waddr(rf_waddr),
+    .wdata(rf_wdata),
+    .we(rf_we),
+    .raddr_a(rf_raddr_a),
+    .rdata_a(rf_rdata_a),
+    .raddr_b(rf_raddr_b),
+    .rdata_b(rf_rdata_b)
+  );
 
 endmodule
