@@ -13,7 +13,7 @@ module lab2_tb;
   wire [7:0] dpy0;   // 数码管低位信号，包括小数点，输出 1 点亮
   wire [7:0] dpy1;   // 数码管高位信号，包括小数点，输出 1 点亮
 
-  // 实验 3 用到的指令格式
+  // 实验 2 用到的指令格式
   `define inst_rtype(rd, rs1, rs2, op) \
     {7'b0, rs2, rs1, 3'b0, rd, op, 3'b001}
 
@@ -53,7 +53,7 @@ module lab2_tb;
     reset_btn = 1;
     #100;
     reset_btn = 0;
-    #1000;  // 等待复位结束
+    #2000;  // 等待复位结束
 
     // 样例：使用 POKE 指令为寄存器赋随机初值
     for (int i = 1; i < 32; i = i + 1) begin
@@ -69,8 +69,96 @@ module lab2_tb;
     end
 
     // TODO: 随机测试各种指令
+    // x4 = x1 + x2
+    dip_sw = `inst_rtype(5'd4, 5'd1, 5'd2, ADD);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
 
-    #10000 $finish;
+    // x5 = x3 - x1
+    dip_sw = `inst_rtype(5'd5, 5'd3, 5'd1, SUB);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x6 = x4 & x5
+    dip_sw = `inst_rtype(5'd6, 5'd4, 5'd5, AND);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x7 = x6 | x5
+    dip_sw = `inst_rtype(5'd7, 5'd6, 5'd5, OR);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x8 = x7 ^ x2
+    dip_sw = `inst_rtype(5'd8, 5'd7, 5'd2, XOR);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x8 = ~x8
+    dip_sw = `inst_rtype(5'd8, 5'd8, 5'd5, NOT);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x9 = 5
+    dip_sw = `inst_poke(5'd9, 16'd5);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x10 = x8 << 5
+    dip_sw = `inst_rtype(5'd10, 5'd8, 5'd9, SLL);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x11 = x10 >> 5
+    dip_sw = `inst_rtype(5'd11, 5'd10, 5'd9, SRL);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x12 = x10 >>> 5
+    dip_sw = `inst_rtype(5'd12, 5'd10, 5'd9, SRA);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // x13 = x10 rol 5
+    dip_sw = `inst_rtype(5'd13, 5'd10, 5'd9, ROL);
+    push_btn = 1;
+    #100;
+    push_btn = 0;
+    #1000;
+
+    // PEEK
+    for (int i = 1; i < 32; i = i + 1) begin
+      rd = i;
+      dip_sw = `inst_peek(rd, $urandom_range(0, 65536));
+      push_btn = 1;
+
+      #100;
+      push_btn = 0;
+
+      #1000;
+    end
+
+    #1000 $finish;
   end
 
   // 待测试用户设计
