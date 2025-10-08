@@ -78,6 +78,7 @@ module controller (
           rf_we <= 0;
           if (step) begin
             inst_reg <= dip_sw;
+            leds <= 0;
             state <= ST_DECODE;
           end
         end
