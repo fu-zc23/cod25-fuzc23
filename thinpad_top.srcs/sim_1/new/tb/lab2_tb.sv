@@ -68,7 +68,7 @@ module lab2_tb;
       #1000;
     end
 
-    // TODO: 随机测试各种指令
+    // 随机测试各种指令
     // x4 = x1 + x2
     dip_sw = `inst_rtype(5'd4, 5'd1, 5'd2, ADD);
     push_btn = 1;
