@@ -48,6 +48,7 @@
     always_ff @(posedge clk_i) begin
       if (rst_i) begin
         addr <= dip_sw & 32'hFFFF_FFFC;
+        data <= 0;
         wb_cyc_o <= 1'b0;
         wb_stb_o <= 1'b0;
         wb_adr_o <= 0;
