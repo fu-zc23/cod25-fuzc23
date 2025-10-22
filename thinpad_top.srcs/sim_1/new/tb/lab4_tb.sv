@@ -43,7 +43,7 @@ module lab4_tb;
 
   initial begin
     // 在这里可以自定义测试输入序列，例如：
-    dip_sw = 32'h2;
+    dip_sw = 32'h8000_1000;
     touch_btn = 0;
     reset_btn = 0;
     push_btn = 0;
@@ -53,18 +53,28 @@ module lab4_tb;
     #100;
     reset_btn = 0;
 
-    // TODO: 根据实验的操作要求，自定义下面的输入序列
-    for (integer i = 0; i < 20; i = i + 1) begin
-      #100;  // 等待 100ns
-      push_btn = 1;  // 按下 push_btn 按钮
-      #100;  // 等待 100ns
-      push_btn = 0;  // 松开 push_btn 按钮
-    end
+    // 根据实验的操作要求，自定义下面的输入序列
 
     // 模拟 PC 通过串口，向 FPGA 发送字符
     uart.pc_send_byte(8'h32); // ASCII '2'
     #10000;
     uart.pc_send_byte(8'h33); // ASCII '3'
+    #10000;
+    uart.pc_send_byte(8'h2f); // ASCII '/'
+    #10000;
+    uart.pc_send_byte(8'h2a); // ASCII '*'
+    #10000;
+    uart.pc_send_byte(8'h23); // ASCII '#'
+    #10000;
+    uart.pc_send_byte(8'h40); // ASCII '@'
+    #10000;
+    uart.pc_send_byte(8'h53); // ASCII 'S'
+    #10000;
+    uart.pc_send_byte(8'h66); // ASCII 'f'
+    #10000;
+    uart.pc_send_byte(8'h7d); // ASCII '}'
+    #10000;
+    uart.pc_send_byte(8'h7e); // ASCII '~'
 
     // PC 接收到数据后，会在仿真窗口中打印出数据
 
