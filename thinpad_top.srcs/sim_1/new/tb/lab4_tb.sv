@@ -75,6 +75,7 @@ module lab4_tb;
     uart.pc_send_byte(8'h7d); // ASCII '}'
     #10000;
     uart.pc_send_byte(8'h7e); // ASCII '~'
+    #100000;
 
     // PC 接收到数据后，会在仿真窗口中打印出数据
 
