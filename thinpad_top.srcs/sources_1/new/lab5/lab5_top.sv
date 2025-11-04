@@ -108,6 +108,12 @@ module lab5_top (
   
   /* =========== Demo code end =========== */
 
+  logic sys_clk;
+  logic sys_rst;
+
+  assign sys_clk = clk_10M;
+  assign sys_rst = reset_of_clk10M;
+
   /* =========== lab5 Master begin =========== */
   // lab5 Master => Wishbone MUX (Slave)
   logic [31:0] alu_a, alu_b, aly_y;
@@ -125,8 +131,8 @@ module lab5_top (
   logic rf_we;
 
   rf #(.WIDTH(32)) u_rf (
-    .clk(clk_10M),
-    .reset(reset_of_clk10M),
+    .clk(sys_clk),
+    .reset(sys_rst),
     .waddr(rf_waddr),
     .wdata(rf_wdata),
     .we(rf_we),
@@ -145,8 +151,8 @@ module lab5_top (
     .ADDR_WIDTH(32),
     .INST_WIDTH(32)
   ) u_cpu (
-    .clk(clk_10M),
-    .reset(reset_of_clk10M),
+    .clk(sys_clk),
+    .reset(sys_rst),
     .alu_a(alu_a),
     .alu_b(alu_b),
     .alu_op(alu_op),
@@ -200,8 +206,8 @@ module lab5_top (
   logic wbs2_we_o;
 
   wb_mux_3 wb_mux (
-      .clk(clk_10M),
-      .rst(reset_of_clk10M),
+      .clk(sys_clk),
+      .rst(sys_rst),
 
       // Master interface (to lab5 master)
       .wbm_adr_i(wb_adr_o),
@@ -271,8 +277,8 @@ module lab5_top (
       .SRAM_ADDR_WIDTH(20),
       .SRAM_DATA_WIDTH(32)
   ) sram_controller_base (
-      .clk_i(clk_10M),
-      .rst_i(reset_of_clk10M),
+      .clk_i(sys_clk),
+      .rst_i(sys_rst),
 
       // Wishbone slave (to MUX)
       .wb_cyc_i(wbs0_cyc_o),
@@ -297,8 +303,8 @@ module lab5_top (
       .SRAM_ADDR_WIDTH(20),
       .SRAM_DATA_WIDTH(32)
   ) sram_controller_ext (
-      .clk_i(clk_10M),
-      .rst_i(reset_of_clk10M),
+      .clk_i(sys_clk),
+      .rst_i(sys_rst),
 
       // Wishbone slave (to MUX)
       .wb_cyc_i(wbs1_cyc_o),
@@ -325,8 +331,8 @@ module lab5_top (
       .CLK_FREQ(10_000_000),
       .BAUD    (115200)
   ) uart_controller (
-      .clk_i(clk_10M),
-      .rst_i(reset_of_clk10M),
+      .clk_i(sys_clk),
+      .rst_i(sys_rst),
 
       .wb_cyc_i(wbs2_cyc_o),
       .wb_stb_i(wbs2_stb_o),

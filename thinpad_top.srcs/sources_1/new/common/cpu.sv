@@ -175,7 +175,13 @@ module cpu #(
             end
 
             STATE_MEM: begin
-                if (inst_type == SB) begin
+                if (inst_type == LB) begin
+                    wb_cyc_o = 1;
+                    wb_stb_o = 1;
+                    wb_adr_o = mem_addr;
+                    wb_sel_o = 4'b0001 << mem_addr[1:0];
+                    wb_we_o = 0;
+                end else if (inst_type == SB) begin
                     wb_cyc_o = 1;
                     wb_stb_o = 1;
                     wb_adr_o = mem_addr;
@@ -189,12 +195,6 @@ module cpu #(
                     wb_dat_o = mem_data << (mem_addr[1:0] << 3);
                     wb_sel_o = 4'b1111 << mem_addr[1:0];
                     wb_we_o = 1;
-                end else if (inst_type == LB) begin
-                    wb_cyc_o = 1;
-                    wb_stb_o = 1;
-                    wb_adr_o = mem_addr;
-                    wb_sel_o = 4'b0001 << mem_addr[1:0];
-                    wb_we_o = 0;
                 end else begin
                     wb_cyc_o = 0;
                     wb_stb_o = 0;
@@ -243,7 +243,18 @@ module cpu #(
                 end
 
                 STATE_ID: begin
-                    if (inst_type == ADDI || inst_type == ANDI || inst_type == LB) begin
+                    if (inst_type == LUI) begin
+                        rf_writeback <= imm;
+                        state <= STATE_WB;
+                    end else if (inst_type == BEQ) begin
+                        if (rf_rdata_a == rf_rdata_b) begin
+                            operand1 <= pc_now;
+                            operand2 <= imm;
+                            state <= STATE_EXE;
+                        end else begin
+                            state <= STATE_IF;
+                        end
+                    end else if (inst_type == LB || inst_type == ADDI || inst_type == ANDI) begin
                         operand1 <= rf_rdata_a;
                         operand2 <= imm;
                         state <= STATE_EXE;
@@ -261,33 +272,22 @@ module cpu #(
                         operand1 <= rf_rdata_a;
                         operand2 <= rf_rdata_b;
                         state <= STATE_EXE;
-                    end else if (inst_type == BEQ) begin
-                        if (rf_rdata_a == rf_rdata_b) begin
-                            operand1 <= pc_now;
-                            operand2 <= imm;
-                            state <= STATE_EXE;
-                        end else begin
-                            state <= STATE_IF;
-                        end
-                    end else if (inst_type == LUI) begin
-                        rf_writeback <= imm;
-                        state <= STATE_WB;
                     end
                 end
 
                 STATE_EXE: begin
-                    if (inst_type == ADDI || inst_type == ANDI || inst_type == ADD) begin
-                        rf_writeback <= alu_y;
-                        state <= STATE_WB;
-                    end else if (inst_type == SB || inst_type == SW) begin
-                        mem_addr <= alu_y;
-                        state <= STATE_MEM;
+                    if (inst_type == BEQ) begin
+                        pc <= alu_y;
+                        state <= STATE_IF;
                     end else if (inst_type == LB) begin
                         mem_addr <= alu_y;
                         state <= STATE_MEM;
-                    end else if (inst_type == BEQ) begin
-                        pc <= alu_y;
-                        state <= STATE_IF;
+                    end else if (inst_type == SB || inst_type == SW) begin
+                        mem_addr <= alu_y;
+                        state <= STATE_MEM;
+                    end else if (inst_type == ADDI || inst_type == ANDI || inst_type == ADD) begin
+                        rf_writeback <= alu_y;
+                        state <= STATE_WB;
                     end
                 end
 
@@ -297,8 +297,7 @@ module cpu #(
                             rf_writeback <= wb_dat_i >> ({{3{1'b0}}, mem_addr[1:0]} << 3);
                             state <= STATE_WB;
                         end
-                    end
-                    if (inst_type == SB || inst_type == SW) begin
+                    end else if (inst_type == SB || inst_type == SW) begin
                         if (wb_ack_i) begin
                             state <= STATE_WB;
                         end
