@@ -54,6 +54,10 @@ module cpu #(
     logic [4:0] rs1, rs2, rd;
 
     always_comb begin
+        imm = 0;
+        rs1 = 0;
+        rs2 = 0;
+        rd = 0;
         case (inst[6:0])
             // LUI
             'b0110111: begin
@@ -99,10 +103,6 @@ module cpu #(
             // others
             default: begin
                 inst_type = OTHER;
-                rs1 = 'bx;
-                rs2 = 'bx;
-                rd = 'bx;
-                imm = 'bx;
             end
         endcase
     end
@@ -126,6 +126,22 @@ module cpu #(
     logic [DATA_WIDTH-1:0] mem_data;
 
     always_comb begin
+
+        rf_waddr = 0;
+        rf_wdata = 0;
+        rf_we = 0;
+        rf_raddr_a = 0;
+        rf_raddr_b = 0;
+        wb_cyc_o = 0;
+        wb_stb_o = 0;
+        wb_adr_o = 0;
+        wb_dat_o = 0;
+        wb_sel_o = 0;
+        wb_we_o = 0;
+        alu_a = 0;
+        alu_b = 0;
+        alu_op = 0;
+
         case (state)
             STATE_IF: begin
                 alu_a = pc;
@@ -186,7 +202,7 @@ module cpu #(
             end
 
             STATE_WB: begin
-                if (inst_type == ADDI || inst_type == ANDI || inst_type == ADD || inst_type == LUI) begin
+                if (inst_type == LUI || inst_type == ADDI || inst_type == ANDI || inst_type == ADD) begin
                     rf_waddr = rd;
                     rf_wdata = rf_writeback;
                     rf_we = 1;
@@ -276,13 +292,14 @@ module cpu #(
                 end
 
                 STATE_MEM: begin
-                    if (inst_type == SB || inst_type == SW) begin
-                        if (wb_ack_i) begin
-                            state <= STATE_WB;
-                        end
-                    end else if (inst_type == LB) begin
+                    if (inst_type == LB) begin
                         if (wb_ack_i) begin
                             rf_writeback <= wb_dat_i >> ({{3{1'b0}}, mem_addr[1:0]} << 3);
+                            state <= STATE_WB;
+                        end
+                    end
+                    if (inst_type == SB || inst_type == SW) begin
+                        if (wb_ack_i) begin
                             state <= STATE_WB;
                         end
                     end
