@@ -144,20 +144,20 @@ module cpu #(
 
         case (state)
             STATE_IF: begin
-                alu_a = pc;
-                alu_b = 32'h0000_0004;
-                alu_op = 4'd01;
+                rf_we = 0;
                 wb_cyc_o = 1;
                 wb_stb_o = 1;
                 wb_adr_o = pc;
                 wb_sel_o = 4'b1111;
                 wb_we_o = 0;
+                alu_a = pc;
+                alu_b = 32'h0000_0004;
+                alu_op = 4'd01;
             end
 
             STATE_ID: begin
                 rf_raddr_a = rs1;
                 rf_raddr_b = rs2;
-                rf_we = 0;
                 wb_cyc_o = 0;
                 wb_stb_o = 0;
             end
@@ -234,9 +234,9 @@ module cpu #(
         end else begin
             case (state)
                 STATE_IF: begin
-                    inst <= wb_dat_i;
-                    pc_now <= pc;
                     if (wb_ack_i) begin
+                        inst <= wb_dat_i;
+                        pc_now <= pc;
                         pc <= alu_y;
                         state <= STATE_ID;
                     end
@@ -279,10 +279,7 @@ module cpu #(
                     if (inst_type == BEQ) begin
                         pc <= alu_y;
                         state <= STATE_IF;
-                    end else if (inst_type == LB) begin
-                        mem_addr <= alu_y;
-                        state <= STATE_MEM;
-                    end else if (inst_type == SB || inst_type == SW) begin
+                    end else if (inst_type == LB || inst_type == SB || inst_type == SW) begin
                         mem_addr <= alu_y;
                         state <= STATE_MEM;
                     end else if (inst_type == ADDI || inst_type == ANDI || inst_type == ADD) begin
